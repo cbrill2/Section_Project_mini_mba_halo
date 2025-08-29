@@ -1,0 +1,320 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 98%; /* #FAFAFA - Clean white background */
+  --foreground: 0 0% 10%; /* #1A1A1A - Dark text for readability */
+  --muted: 210 20% 96%; /* #F4F6F8 - Light muted background */
+  --muted-foreground: 215 16% 40%; /* #5F6B7A - Readable muted text */
+  --popover: 0 0% 100%; /* #FFFFFF */
+  --popover-foreground: 0 0% 10%; /* #1A1A1A */
+  --card: 0 0% 100%; /* #FFFFFF - White cards */
+  --card-foreground: 0 0% 10%; /* #1A1A1A */
+  --border: 195 30% 85%; /* #CED9E0 - Subtle borders */
+  --input: 0 0% 100%; /* #FFFFFF */
+  --primary: 258 100% 26%; /* #4B0082 - Halo Purple */
+  --primary-foreground: 0 0% 100%; /* #FFFFFF */
+  --secondary: 195 63% 78%; /* #B5D2E6 - Halo Light Blue */
+  --secondary-foreground: 195 100% 15%; /* #00527C - Halo Dark Blue */
+  --accent: 195 63% 78%; /* #B5D2E6 - Light blue accent */
+  --accent-foreground: 195 100% 15%; /* #00527C - Dark blue text */
+  --destructive: 0 84% 60%; /* #E53E3E */
+  --destructive-foreground: 0 0% 100%; /* #FFFFFF */
+  --ring: 258 100% 26%; /* #4B0082 */
+  --radius: 0.75rem;
+
+  /* Halo brand colors - exact HSL specifications */
+  --halo-purple: 258 100% 26%; /* #4B0082 - Primary */
+  --halo-blue-light: 195 63% 78%; /* #B5D2E6 - Secondary */
+  --halo-blue-dark: 195 100% 15%; /* #00527C - Tertiary */
+  --halo-gray: 36 11% 88%; /* #E0DCDC - Background */
+}
+
+.dark {
+  --background: 17 24 39; /* #111827 */
+  --foreground: 249 250 251; /* #F9FAFB */
+  --muted: 55 65 81; /* #374151 */
+  --muted-foreground: 156 163 175; /* #9CA3AF */
+  --popover: 31 41 55; /* #1F2937 */
+  --popover-foreground: 249 250 251; /* #F9FAFB */
+  --card: 31 41 55; /* #1F2937 */
+  --card-foreground: 249 250 251; /* #F9FAFB */
+  --border: 55 65 81; /* #374151 */
+  --input: 55 65 81; /* #374151 */
+  --primary: 147 51 234; /* #9333EA */
+  --primary-foreground: 249 250 251; /* #F9FAFB */
+  --secondary: 55 65 81; /* #374151 */
+  --secondary-foreground: 249 250 251; /* #F9FAFB */
+  --accent: 55 65 81; /* #374151 */
+  --accent-foreground: 249 250 251; /* #F9FAFB */
+  --destructive: 239 68 68; /* #EF4444 */
+  --destructive-foreground: 249 250 251; /* #F9FAFB */
+  --ring: 147 51 234; /* #9333EA */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  }
+}
+
+@layer components {
+  .halo-gradient {
+    background: linear-gradient(135deg, #4B0082 0%, #00527C 100%);
+    color: white;
+  }
+
+  .halo-gradient-subtle {
+    background: linear-gradient(135deg, #B5D2E6 0%, rgba(75, 0, 130, 0.1) 100%);
+  }
+
+  .nav-tab {
+    @apply px-6 py-3 text-sm font-medium border-b-2 transition-all duration-200 cursor-pointer relative;
+    color: #4B0082;
+    background: rgba(181, 210, 230, 0.1);
+    border-radius: 8px 8px 0 0;
+    z-index: 1;
+    position: relative;
+    top: 0;
+  }
+
+  .nav-tab.active {
+    @apply bg-white shadow-lg;
+    color: #4B0082;
+    border-color: #4B0082;
+    background: linear-gradient(135deg, #B5D2E6 0%, rgba(255, 255, 255, 1) 100%);
+    z-index: 10;
+    position: relative;
+    top: 0;
+    transform: none;
+  }
+
+  .nav-tab:not(.active) {
+    @apply border-transparent hover:bg-white/70;
+    color: #4B0082;
+    background: rgba(181, 210, 230, 0.2);
+  }
+
+  .nav-tab:not(.active):hover {
+    color: #4B0082;
+    background: rgba(181, 210, 230, 0.4);
+  }
+
+  .stats-card {
+    @apply bg-white rounded-xl shadow-lg border hover:shadow-xl transition-all duration-200;
+    border-color: #CED9E0;
+    color: #1A1A1A;
+  }
+
+  .chat-message {
+    @apply flex items-start space-x-3 mb-6;
+  }
+
+  .chat-message.user {
+    @apply justify-end;
+  }
+
+  .chat-bubble {
+    @apply rounded-xl p-4 shadow-sm;
+  }
+
+  .chat-bubble.ai {
+    @apply bg-white border;
+    border-color: #B5D2E6;
+    color: #1A1A1A;
+  }
+
+  .chat-bubble.user {
+    background: linear-gradient(135deg, #4B0082 0%, #00527C 100%);
+    color: white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .top-nav {
+    @apply bg-white border-b shadow-md;
+    border-color: #CED9E0;
+  }
+
+  .halo-card {
+    @apply bg-white rounded-xl shadow-lg border hover:shadow-xl transition-all duration-200;
+    border-color: rgba(181, 210, 230, 0.4);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(181, 210, 230, 0.05) 100%);
+  }
+
+  .halo-card:hover {
+    border-color: rgba(75, 0, 130, 0.3);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 1) 0%, rgba(181, 210, 230, 0.1) 100%);
+  }
+
+  .halo-button-primary {
+    background: linear-gradient(135deg, #4B0082 0%, #00527C 100%);
+    color: white;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(75, 0, 130, 0.2);
+    transition: all 0.2s ease;
+    border: none;
+  }
+
+  .halo-button-primary:hover {
+    background: linear-gradient(135deg, #5a0096 0%, #006399 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(75, 0, 130, 0.4);
+  }
+
+  .halo-button-secondary {
+    background: #B5D2E6;
+    color: #4B0082;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1px solid #B5D2E6;
+    transition: all 0.2s ease;
+  }
+
+  .halo-button-secondary:hover {
+    background: #4B0082;
+    color: white;
+    border-color: #4B0082;
+  }
+
+  /* Ensure text colors are properly applied */
+  .text-foreground {
+    color: #1A1A1A !important;
+  }
+
+  .text-muted-foreground {
+    color: #5F6B7A !important;
+  }
+
+  .text-primary-foreground {
+    color: white !important;
+  }
+
+  .text-secondary-foreground {
+    color: #00527C !important;
+  }
+
+  /* Button overrides for proper colors */
+  .btn-primary {
+    background: linear-gradient(135deg, #4B0082 0%, #00527C 100%);
+    color: white;
+    border: none;
+  }
+
+  .btn-secondary {
+    background: #B5D2E6;
+    color: #00527C;
+    border: 1px solid #B5D2E6;
+  }
+
+  .btn-secondary:hover {
+    background: #00527C;
+    color: white;
+  }
+
+  /* Tableau Dashboard Container - Isolate from application styles */
+  .tableau-container {
+    position: relative;
+    background: #ffffff !important;
+    border-radius: 8px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Reset all inherited styles for Tableau */
+  .tableau-container * {
+    box-sizing: border-box !important;
+  }
+
+  /* Hide Tableau Public branding */
+  .tableauViz a[href*="tableau.com"],
+  .tableauViz [title*="Tableau"],
+  .tableauViz [alt*="Tableau"],
+  div[id*="viz"] a[href*="public.tableau.com"],
+  div[id*="viz"] div[style*="font-family"] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Ensure Tableau dashboard fits container properly */
+  .tableauPlaceholder {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 600px !important;
+    overflow: visible !important;
+    background: transparent !important;
+    position: relative !important;
+  }
+
+  .tableauViz {
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  /* Prevent our color scheme from affecting Tableau */
+  .tableauPlaceholder,
+  .tableauPlaceholder *,
+  .tableauViz,
+  .tableauViz * {
+    color: initial !important;
+    background: initial !important;
+    font-family: initial !important;
+  }
+
+  /* Ensure proper iframe rendering with optimal display */
+  .tableauViz iframe {
+    width: 100% !important;
+    height: auto !important;
+    border: none !important;
+    background: white !important;
+  }
+
+  /* Optimize dashboard iframe container with dynamic centering */
+  .dashboard-iframe-container {
+    width: 100% !important;
+    height: auto !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    background: #f8fafc !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+  }
+
+  /* Maximize content area usage with centered transform */
+  .dashboard-iframe-container iframe {
+    transform-origin: center top !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Hide Tableau toolbar and interface elements */
+  .dashboard-iframe-container iframe {
+    /* Add CSS to hide Tableau toolbars */
+    border: none !important;
+  }
+
+  /* Hide Tableau toolbar using CSS clipping */
+  .tableau-no-toolbar {
+    clip-path: inset(0 0 30px 0) !important;
+    margin-bottom: -30px !important;
+  }
+  
+  .tableau-no-toolbar iframe {
+    margin-bottom: -30px !important;
+  }
+}

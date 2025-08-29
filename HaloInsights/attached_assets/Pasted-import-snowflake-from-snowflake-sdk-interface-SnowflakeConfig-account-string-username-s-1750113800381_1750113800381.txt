@@ -1,0 +1,115 @@
+import snowflake from 'snowflake-sdk';
+
+interface SnowflakeConfig {
+  account: string;
+  username: string;
+  password: string;
+  warehouse: string;
+  database: string;
+  schema: string;
+}
+
+class SnowflakeService {
+  private connection: snowflake.Connection | null = null;
+  private config: SnowflakeConfig;
+  private isWarehouseActive: boolean = false;
+  private tableSchema: Record<string, string[]> = {};
+  private schemaLoaded: boolean = false;
+
+  constructor() {
+    this.config = {
+      account: process.env.SNOWFLAKE_ACCOUNT!,
+      username: process.env.SNOWFLAKE_USERNAME!,
+      password: process.env.SNOWFLAKE_PASSWORD!,
+      warehouse: 'COMPUTE_WH',
+      database: process.env.SNOWFLAKE_DATABASE!,
+      schema: process.env.SNOWFLAKE_SCHEMA!,
+    };
+  }
+
+  private async loadSchema(): Promise<void> {
+    if (this.schemaLoaded) return;
+    const query = `
+      SELECT TABLE_NAME, COLUMN_NAME
+      FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = CURRENT_SCHEMA()
+    `;
+    try {
+      const rows = await this.executeQuery(query);
+      this.tableSchema = rows.reduce((acc, row) => {
+        const table = row.TABLE_NAME.toUpperCase();
+        if (!acc[table]) acc[table] = [];
+        acc[table].push(row.COLUMN_NAME.toUpperCase());
+        return acc;
+      }, {} as Record<string, string[]>);
+      this.schemaLoaded = true;
+    } catch (err) {
+      console.warn("Failed to load schema:", err);
+    }
+  }
+
+  private isQuestionValid(question: string): boolean {
+    const q = question.toUpperCase();
+    return Object.keys(this.tableSchema).some(table =>
+      q.includes(table) ||
+      this.tableSchema[table].some(col => q.includes(col))
+    );
+  }
+
+  private buildSchemaContext(): string {
+    return Object.entries(this.tableSchema)
+      .map(([table, cols]) => `${table}: ${cols.join(', ')}`)
+      .join('\n');
+  }
+
+  async askCortexAI(question: string): Promise<string> {
+    try {
+      console.log('=== CORTEX AI DEBUG ===');
+      console.log('Question received:', question);
+
+      await this.loadSchema();
+
+      if (!this.isQuestionValid(question)) {
+        return `I'm not sure which data you're referring to. Try asking about one of these tables: ${Object.keys(this.tableSchema).join(', ')}`;
+      }
+
+      const schemaContext = this.buildSchemaContext();
+      const cortexPrompt = `
+You are a data assistant. Only use the following tables and columns:
+
+${schemaContext}
+
+If the user's question cannot be answered using only this data, respond with "I cannot answer that based on the available data."
+
+Question: ${question.replace(/'/g, "''")}
+`;
+
+      const cortexQuery = `
+        SELECT SNOWFLAKE.CORTEX.COMPLETE(
+          'snowflake-arctic',
+          '${cortexPrompt}'
+        ) AS RESPONSE
+      `;
+
+      const cortexResult = await this.executeQuery(cortexQuery);
+      const response = cortexResult?.[0]?.RESPONSE?.trim();
+
+      if (!response) return "No response generated. Please try a different question.";
+
+      if (response.includes("table") && !this.isQuestionValid(response)) {
+        console.warn("⚠️ Potential hallucination detected in AI response.");
+      }
+
+      return response;
+
+    } catch (error) {
+      console.error('AI query processing failed:', error);
+      return "I encountered an error while processing your request. Please try again or simplify your question.";
+    }
+  }
+
+  // The rest of your existing methods remain unchanged.
+  // Make sure this script is used in place of your current SnowflakeService.
+}
+
+export const snowflakeService = new SnowflakeService();
